@@ -24,6 +24,7 @@ class HomeViewModel(
         when (intent) {
             HomeIntent.Refresh -> loadUser()
             HomeIntent.OpenRoutes -> sendEffect(HomeEffect.NavigateToRoutes)
+            HomeIntent.ReplayOnboarding -> sendEffect(HomeEffect.NavigateToOnboarding)
             HomeIntent.Logout -> viewModelScope.launch {
                 logout()
                 sendEffect(HomeEffect.NavigateToAuth)

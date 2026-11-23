@@ -57,7 +57,7 @@ import kotlin.math.absoluteValue
 
 @Composable
 fun OnboardingRoute(
-    onNavigateToAuth: () -> Unit,
+    onFinished: () -> Unit,
     viewModel: OnboardingViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -69,7 +69,7 @@ fun OnboardingRoute(
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             is OnboardingEffect.ScrollToPage -> pagerState.animateScrollToPage(effect.page)
-            OnboardingEffect.NavigateToAuth -> onNavigateToAuth()
+            OnboardingEffect.Finished -> onFinished()
         }
     }
 

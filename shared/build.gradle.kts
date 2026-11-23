@@ -94,6 +94,9 @@ kotlin {
             implementation(libs.ksafe)
 
             implementation(libs.material3.adaptive)
+
+            implementation(libs.paging.common)
+            implementation(libs.paging.compose)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

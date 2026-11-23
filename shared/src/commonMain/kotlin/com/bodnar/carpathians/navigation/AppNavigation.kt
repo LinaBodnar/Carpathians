@@ -34,7 +34,11 @@ fun AppNavDisplay(
         ),
         entryProvider = entryProvider {
             entry<Route.Onboarding> {
-                OnboardingRoute(onNavigateToAuth = { backStack.replaceAll(Route.Auth) })
+                OnboardingRoute(
+                    onFinished = {
+                        if (backStack.size > 1) backStack.goBack() else backStack.replaceAll(Route.Auth)
+                    },
+                )
             }
             entry<Route.Auth> {
                 AuthRoute(onNavigateToHome = { backStack.replaceAll(Route.Home) })
@@ -43,6 +47,7 @@ fun AppNavDisplay(
                 HomeRoute(
                     onNavigateToAuth = { backStack.replaceAll(Route.Auth) },
                     onNavigateToRoutes = { backStack.navigate(Route.Routes) },
+                    onNavigateToOnboarding = { backStack.navigate(Route.Onboarding) },
                 )
             }
             entry<Route.Routes> {

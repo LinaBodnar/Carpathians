@@ -66,7 +66,7 @@ class OnboardingTest {
         val viewModel = createViewModel()
         viewModel.onIntent(OnboardingIntent.SkipClicked)
 
-        assertEquals(OnboardingEffect.NavigateToAuth, viewModel.effects.first())
+        assertEquals(OnboardingEffect.Finished, viewModel.effects.first())
         assertTrue(settings.isOnboardingCompleted)
     }
 }

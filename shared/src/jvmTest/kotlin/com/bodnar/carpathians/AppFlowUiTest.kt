@@ -66,6 +66,7 @@ class AppFlowUiTest {
                     single { AppSettings(MapSettings()) }
                     single<TokenStorage> { InMemoryTokenStorage() }
                     single<AuthRepository> { FakeAuthRepository() }
+                    single<com.bodnar.carpathians.domain.recipes.RecipesRepository> { FakeRecipesRepository() }
                 }
             )
         }
@@ -116,35 +117,47 @@ class AppFlowUiTest {
         waitForIdle()
         onNodeWithText("Увійти").performScrollTo().performClick()
 
-        // 4. Головна
-        waitUntilText("ОБРАТИ МАРШРУТ")
-        shot(name, "07-home")
-        onNodeWithText("ОБРАТИ МАРШРУТ").performScrollTo().performClick()
+        // 4. Головна = пагінований список рецептів (лаба 8)
+        waitUntilText("Рецепти")
+        shot(name, "07-home-recipes")
+        onNodeWithText("Recipe 1").assertIsDisplayed()
 
-        // 5. Маршрути + фільтр
+        // 5. Повтор онбордингу з головної
+        onNodeWithText("Онбординг").performClick()
+        waitUntilText("Ласкаво просимо в Карпати")
+        shot(name, "08-onboarding-replay")
+        onNodeWithText("Пропустити").performClick()
+        waitUntilText("Рецепти")
+
+        // 6. Відкрити рецепт -> деталі (список-деталі)
+        onNodeWithText("Recipe 1").performClick()
+        waitUntilText("Інгредієнти")
+        shot(name, "09-recipe-detail")
+
+        // 7. Маршрути з верхньої панелі
+        onNodeWithText("Маршрути").performClick()
         waitUntilText("ШПИЦІ")
-        shot(name, "08-routes")
+        shot(name, "10-routes")
         onNodeWithText("Легкий").performClick()
         waitUntilText("КУКУЛ")
-        shot(name, "09-routes-easy")
         if (!openRouteDetails) return
         onNodeWithText("КУКУЛ").performClick()
 
-        // 6. Деталі маршруту
+        // 8. Деталі маршруту
         waitUntilText("ЗАПИСАТИСЯ В ПОХІД")
-        shot(name, "10-route-details")
+        shot(name, "11-route-details")
         onNodeWithText("ЗАПИСАТИСЯ В ПОХІД").performClick()
 
         // 7. Запис у похід
         waitUntilText("ЗАБРОНЮВАТИ")
         onNodeWithText("ЗАБРОНЮВАТИ").performClick()
         waitUntilText("Обовʼязкове поле")
-        shot(name, "11-booking-errors")
+        shot(name, "12-booking-errors")
         onNodeWithText("Імʼя").performTextInput("Ліна")
         onNodeWithText("Телефон").performTextInput("+380671234567")
         onNodeWithText("ЗАБРОНЮВАТИ").performClick()
         waitUntilText("Заявку прийнято! Ми звʼяжемося з вами найближчим часом.")
-        shot(name, "12-booking-accepted")
+        shot(name, "13-booking-accepted")
 
         // 8. Назад на головну та вихід
         onNodeWithText("Кукул").assertIsDisplayed()

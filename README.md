@@ -110,6 +110,32 @@ UI (Screen) ──Intent──▶ ViewModel ──▶ UseCase ──▶ Reposito
 * Телефон у горизонтальній орієнтації теж отримує дві панелі: інакше форма не вміщується по висоті.
 * Тести: `ScreenLayoutTest` перевіряє межі класів, `AppFlowUiTest` проходить застосунок на розмірах 320×640, 360×760, 700×1000, 800×400 і 1000×720.
 
+## Лабораторна робота №8
+
+Домашня сторінка — пагінований список рецептів (DummyJSON `GET /auth/recipes?limit=&skip=`), що відкривається одразу після входу. Пагінація на **Paging 3**, адаптивна розмітка **список-деталі**.
+
+| Завдання | Де реалізовано |
+|---|---|
+| 1. Залежності Paging | `androidx.paging:paging-common` + `paging-compose` (3.6.0-alpha01) у `commonMain` |
+| 2. API: одна сторінка | [`RecipesApi.getRecipes(limit, skip)`](./shared/src/commonMain/kotlin/com/bodnar/carpathians/data/recipes/remote/RecipesApi.kt); відповідь містить `recipes`, `total`, `skip`, `limit` |
+| 3. Репозиторій (без типів пагінації) | [`RecipesRepository.getRecipes`](./shared/src/commonMain/kotlin/com/bodnar/carpathians/domain/recipes/RecipesRepository.kt) → `AuthResult<RecipesPage>`; реалізація [`RecipesRepositoryImpl`](./shared/src/commonMain/kotlin/com/bodnar/carpathians/data/recipes/RecipesRepositoryImpl.kt). Домен і дані не знають про Paging |
+| 4. Use case + DI | [`GetRecipesPageUseCase`](./shared/src/commonMain/kotlin/com/bodnar/carpathians/domain/recipes/RecipesUseCases.kt), зареєстрований у `AppModule` |
+| 5. PagingSource | [`RecipesPagingSource`](./shared/src/commonMain/kotlin/com/bodnar/carpathians/ui/recipes/RecipesPagingSource.kt): `params.key` як offset, обчислює `nextKey` (null у кінці), помилку → `LoadResult.Error`, має `getRefreshKey` |
+| 6. ViewModel | [`RecipesViewModel`](./shared/src/commonMain/kotlin/com/bodnar/carpathians/ui/recipes/RecipesViewModel.kt): `Pager(PagingConfig(…))` з фабрикою PagingSource, назовні `pager.flow.cachedIn(viewModelScope)` |
+| 7. UI | [`RecipeListDetail`](./shared/src/commonMain/kotlin/com/bodnar/carpathians/ui/recipes/RecipeListDetail.kt): `collectAsLazyPagingItems()`, `LazyColumn` з `itemKey { it.id }`; стани `refresh`/`append` (індикатор, помилка + «Повторити» = `retry()`); оновлення = `refresh()` |
+| 8–9. Адаптив + список-деталі | розмітка через `ScreenLayout` (лаба 7): на телефоні список на весь екран → тап відкриває деталі; на широкому вікні список і деталі у двох панелях |
+
+Плюс на прохання: кнопка **«Онбординг»** у верхній панелі головного екрана показує онбординг знову (`Route.Onboarding` поверх `Home`, після завершення повертає на `Home`).
+
+### Як працює пагінація
+1. `RecipesViewModel` віддає `Flow<PagingData<Recipe>>` з `Pager`, кешований у `viewModelScope`.
+2. `LazyColumn` просить елементи; коли користувач доходить до кінця сторінки, Paging сам викликає `RecipesPagingSource.load` з наступним `key` (offset).
+3. `RecipesPagingSource` викликає use case → репозиторій → `RecipesApi` (`/auth/recipes` з токеном, оновлення токена автоматичне з лаби 6).
+4. `nextKey` стає `null`, коли `offset + отримані >= total`, і підвантаження зупиняється.
+5. Помилка мережі → `LoadResult.Error` → у списку зʼявляється повідомлення з кнопкою «Повторити» (`retry()`).
+
+**Типи Paging живуть лише у шарі представлення** (`ui/recipes`). Домен і дані оперують звичайними `Recipe`, `RecipesPage` і `suspend`-функцією — як вимагає завдання.
+
 ## Що вміє застосунок
 
 Шлях користувача: **онбординг → вхід / реєстрація → головна → маршрути → деталі маршруту → запис у похід**.
@@ -118,7 +144,7 @@ UI (Screen) ──Intent──▶ ViewModel ──▶ UseCase ──▶ Reposito
 |---|---|
 | Онбординг | 5 слайдів (Pager), «Далі», «Пропустити», «Почати», перемикач мови |
 | Вхід / Реєстрація | вкладки як у дизайні (`.glass-login-modal`); вхід через `POST /auth/login`, реєстрація через `POST /users/add`; валідація всіх полів |
-| Головна | профіль з `/auth/me`, «ОБРАТИ МАРШРУТ», «Оновити профіль», «Вийти» |
+| Головна | пагінований список рецептів (`/auth/recipes`, Paging 3), список-деталі; привітання з `/auth/me`, кнопки «Онбординг», «Маршрути», «Вийти» |
 | Маршрути | 8 маршрутів з дизайну, фільтр за складністю ([`ui/routes`](./shared/src/commonMain/kotlin/com/bodnar/carpathians/ui/routes)) |
 | Деталі маршруту | складність, довжина, тривалість, найвища точка, ключові точки з фото; «ВІДКРИТИ КАРТУ» відкриває mapy.cz |
 | Запис у похід | форма з дизайну (імʼя, телефон, кількість осіб) з валідацією та підтвердженням |
@@ -128,11 +154,12 @@ UI (Screen) ──Intent──▶ ViewModel ──▶ UseCase ──▶ Reposito
 * **Адаптивність.** [`FitText`](./shared/src/commonMain/kotlin/com/bodnar/carpathians/ui/components/FitText.kt) тримає заголовки, кнопки й логотип в одному рядку: на вузькому екрані шрифт зменшується, а не переноситься. Контент обмежено по ширині, тож на широкому вікні він не розтягується.
 
 ### Тести
-`./gradlew :shared:jvmTest` (48 тестів):
+`./gradlew :shared:jvmTest` (51 тест):
 * use case'и, ViewModel'и всіх екранів, валідація, граф Koin;
 * мережевий стек на `MockEngine`: успішний вхід, неправильний пароль, помилка сервера, відсутність мережі,
   автоматичне оновлення простроченого токена, завершення сесії, коли оновити не вдалося;
 * збереження токенів у справжньому KSafe на JVM;
+* [`RecipesPagingSourceTest`](./shared/src/commonTest/kotlin/com/bodnar/carpathians/RecipesPagingSourceTest.kt) — Paging: перша сторінка з `nextKey`, порожній `nextKey` у кінці, помилка → `LoadResult.Error`;
 * [`AppFlowUiTest`](./shared/src/jvmTest/kotlin/com/bodnar/carpathians/AppFlowUiTest.kt) — наскрізний UI-тест: проходить увесь застосунок кліками
   на п'яти розмірах екрана (телефон, планшет, горизонтальний телефон, широке вікно) та зберігає знімки кожного кроку в `shared/build/screenshots`.
 

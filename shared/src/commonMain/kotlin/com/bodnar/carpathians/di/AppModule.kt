@@ -37,7 +37,12 @@ import com.bodnar.carpathians.locale.customAppLocale
 import com.bodnar.carpathians.logging.AppLogger
 import com.bodnar.carpathians.settings.AppSettings
 import com.bodnar.carpathians.ui.auth.AuthViewModel
+import com.bodnar.carpathians.data.recipes.RecipesRepositoryImpl
+import com.bodnar.carpathians.data.recipes.remote.RecipesApi
+import com.bodnar.carpathians.domain.recipes.GetRecipesPageUseCase
+import com.bodnar.carpathians.domain.recipes.RecipesRepository
 import com.bodnar.carpathians.ui.home.HomeViewModel
+import com.bodnar.carpathians.ui.recipes.RecipesViewModel
 import com.bodnar.carpathians.ui.main.MainViewModel
 import com.bodnar.carpathians.ui.onboarding.OnboardingViewModel
 import org.koin.core.context.startKoin
@@ -61,6 +66,8 @@ val dataModule = module {
     single { createHttpClient(tokenStorage = get(), sessionEvents = get()) }
     singleOf(::AuthApi)
     singleOf(::AuthRepositoryImpl) bind AuthRepository::class
+    singleOf(::RecipesApi)
+    singleOf(::RecipesRepositoryImpl) bind RecipesRepository::class
 
     singleOf(::RoutesRepositoryImpl) bind RoutesRepository::class
 }
@@ -83,6 +90,7 @@ val domainModule = module {
     factoryOf(::LoginUseCase)
     factoryOf(::RegisterUseCase)
     factoryOf(::GetCurrentUserUseCase)
+    factoryOf(::GetRecipesPageUseCase)
     factoryOf(::IsUserLoggedInUseCase)
     factoryOf(::LogoutUseCase)
     factoryOf(::ObserveSessionExpiredUseCase)
@@ -96,6 +104,7 @@ val presentationModule = module {
     viewModel { OnboardingViewModel(get(), get(), get()) }
     viewModelOf(::AuthViewModel)
     viewModelOf(::HomeViewModel)
+    viewModelOf(::RecipesViewModel)
     viewModelOf(::RoutesViewModel)
     viewModel { (routeId: String) -> RouteDetailsViewModel(routeId, get(), get(), get(), get()) }
 }

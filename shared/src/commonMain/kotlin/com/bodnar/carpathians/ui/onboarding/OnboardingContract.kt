@@ -16,5 +16,5 @@ sealed interface OnboardingIntent {
 
 sealed interface OnboardingEffect {
     data class ScrollToPage(val page: Int) : OnboardingEffect
-    data object NavigateToAuth : OnboardingEffect
+    data object Finished : OnboardingEffect
 }

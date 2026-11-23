@@ -119,4 +119,18 @@
     <string name="booking_success">Request accepted! We will contact you soon.</string>
     <string name="booking_error_phone">Enter a phone number, e.g. +380 67 123 45 67</string>
     <string name="booking_error_people">From %1$d to %2$d people</string>
+    <!-- Lab 8: recipes -->
+    <string name="home_routes">Routes</string>
+    <string name="home_replay_onboarding">Intro</string>
+    <string name="recipes_title">Recipes</string>
+    <string name="recipes_refresh">Refresh</string>
+    <string name="recipes_retry">Retry</string>
+    <string name="recipes_empty">No recipes yet</string>
+    <string name="recipe_select_prompt">Pick a recipe from the list</string>
+    <string name="recipe_ingredients">Ingredients</string>
+    <string name="recipe_instructions">Instructions</string>
+    <string name="recipe_time_min">%1$d min</string>
+    <string name="recipe_servings">%1$d servings</string>
+    <string name="recipe_calories">%1$d kcal</string>
+    <string name="recipe_rating">★ %1$s (%2$d)</string>
 </resources>

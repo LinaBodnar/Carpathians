@@ -119,4 +119,18 @@
     <string name="booking_success">Заявку прийнято! Ми звʼяжемося з вами найближчим часом.</string>
     <string name="booking_error_phone">Введіть номер, напр. +380 67 123 45 67</string>
     <string name="booking_error_people">Від %1$d до %2$d осіб</string>
+    <!-- Lab 8: recipes -->
+    <string name="home_routes">Маршрути</string>
+    <string name="home_replay_onboarding">Онбординг</string>
+    <string name="recipes_title">Рецепти</string>
+    <string name="recipes_refresh">Оновити</string>
+    <string name="recipes_retry">Повторити</string>
+    <string name="recipes_empty">Рецептів немає</string>
+    <string name="recipe_select_prompt">Оберіть рецепт зі списку</string>
+    <string name="recipe_ingredients">Інгредієнти</string>
+    <string name="recipe_instructions">Приготування</string>
+    <string name="recipe_time_min">%1$d хв</string>
+    <string name="recipe_servings">%1$d порц.</string>
+    <string name="recipe_calories">%1$d ккал</string>
+    <string name="recipe_rating">★ %1$s (%2$d)</string>
 </resources>

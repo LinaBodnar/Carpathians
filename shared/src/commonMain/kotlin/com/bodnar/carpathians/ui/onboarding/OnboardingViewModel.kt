@@ -44,6 +44,6 @@ class OnboardingViewModel(
     private fun finish(reason: String) {
         log.i { "Onboarding $reason" }
         completeOnboarding()
-        sendEffect(OnboardingEffect.NavigateToAuth)
+        sendEffect(OnboardingEffect.Finished)
     }
 }
