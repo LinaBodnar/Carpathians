@@ -31,8 +31,8 @@ import com.bodnar.carpathians.ui.components.BrandLogo
 import com.bodnar.carpathians.ui.components.FitText
 import com.bodnar.carpathians.ui.components.message
 import com.bodnar.carpathians.ui.components.showMessage
-import com.bodnar.carpathians.ui.recipes.RecipesListDetail
-import com.bodnar.carpathians.ui.recipes.RecipesViewModel
+import com.bodnar.carpathians.ui.peaks.PeaksListDetail
+import com.bodnar.carpathians.ui.peaks.PeaksViewModel
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -43,7 +43,7 @@ fun HomeRoute(
     onNavigateToRoutes: () -> Unit,
     onNavigateToOnboarding: () -> Unit,
     viewModel: HomeViewModel = koinViewModel(),
-    recipesViewModel: RecipesViewModel = koinViewModel(),
+    peaksViewModel: PeaksViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -60,7 +60,7 @@ fun HomeRoute(
     HomeScreen(
         state = state,
         onIntent = viewModel::onIntent,
-        recipesViewModel = recipesViewModel,
+        peaksViewModel = peaksViewModel,
         snackbarHostState = snackbarHostState,
         layout = currentScreenLayout(),
     )
@@ -70,7 +70,7 @@ fun HomeRoute(
 fun HomeScreen(
     state: HomeState,
     onIntent: (HomeIntent) -> Unit,
-    recipesViewModel: RecipesViewModel,
+    peaksViewModel: PeaksViewModel,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
     layout: ScreenLayout = ScreenLayout.Compact,
@@ -82,8 +82,8 @@ fun HomeScreen(
                     ?: state.user?.username,
                 onIntent = onIntent,
             )
-            RecipesListDetail(
-                viewModel = recipesViewModel,
+            PeaksListDetail(
+                viewModel = peaksViewModel,
                 layout = layout,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
             )

@@ -7,8 +7,8 @@ import com.bodnar.carpathians.ui.auth.AuthViewModel
 import com.bodnar.carpathians.ui.home.HomeViewModel
 import com.bodnar.carpathians.ui.routes.RouteDetailsViewModel
 import com.bodnar.carpathians.ui.routes.RoutesViewModel
-import com.bodnar.carpathians.ui.recipes.RecipesViewModel
-import com.bodnar.carpathians.domain.recipes.RecipesRepository
+import com.bodnar.carpathians.ui.peaks.PeaksViewModel
+import com.bodnar.carpathians.domain.peaks.PeaksRepository
 import org.koin.core.parameter.parametersOf
 import com.bodnar.carpathians.ui.main.MainViewModel
 import com.bodnar.carpathians.ui.onboarding.OnboardingViewModel
@@ -34,7 +34,7 @@ class KoinModulesTest {
         val testOverrides = module {
             single { AppSettings(MapSettings()) }
             single<TokenStorage> { InMemoryTokenStorage() }
-            single<RecipesRepository> { FakeRecipesRepository() }
+            single<PeaksRepository> { FakePeaksRepository() }
         }
         val koin = koinApplication {
             allowOverride(true)
@@ -47,7 +47,7 @@ class KoinModulesTest {
             assertNotNull(koin.get<AuthViewModel>())
             assertNotNull(koin.get<HomeViewModel>())
             assertNotNull(koin.get<RoutesViewModel>())
-            assertNotNull(koin.get<RecipesViewModel>())
+            assertNotNull(koin.get<PeaksViewModel>())
             assertNotNull(koin.get<RouteDetailsViewModel> { parametersOf("hoverla") })
         } finally {
             koin.close()

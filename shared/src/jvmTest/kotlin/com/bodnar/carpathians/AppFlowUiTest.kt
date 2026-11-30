@@ -66,7 +66,7 @@ class AppFlowUiTest {
                     single { AppSettings(MapSettings()) }
                     single<TokenStorage> { InMemoryTokenStorage() }
                     single<AuthRepository> { FakeAuthRepository() }
-                    single<com.bodnar.carpathians.domain.recipes.RecipesRepository> { FakeRecipesRepository() }
+                    single<com.bodnar.carpathians.domain.peaks.PeaksRepository> { FakePeaksRepository() }
                 }
             )
         }
@@ -117,22 +117,22 @@ class AppFlowUiTest {
         waitForIdle()
         onNodeWithText("Увійти").performScrollTo().performClick()
 
-        // 4. Головна = пагінований список рецептів (лаба 8)
-        waitUntilText("Рецепти")
-        shot(name, "07-home-recipes")
-        onNodeWithText("Recipe 1").assertIsDisplayed()
+        // 4. Головна = пагінований список вершин (лаба 8)
+        waitUntilText("Вершини Карпат")
+        shot(name, "07-home-peaks")
+        onNodeWithText("Peak 1").assertIsDisplayed()
 
         // 5. Повтор онбордингу з головної
         onNodeWithText("Онбординг").performClick()
         waitUntilText("Ласкаво просимо в Карпати")
         shot(name, "08-onboarding-replay")
         onNodeWithText("Пропустити").performClick()
-        waitUntilText("Рецепти")
+        waitUntilText("Вершини Карпат")
 
-        // 6. Відкрити рецепт -> деталі (список-деталі)
-        onNodeWithText("Recipe 1").performClick()
-        waitUntilText("Інгредієнти")
-        shot(name, "09-recipe-detail")
+        // 6. Відкрити вершину -> деталі (список-деталі)
+        onNodeWithText("Peak 1").performClick()
+        waitUntilText("Про вершину")
+        shot(name, "09-peak-detail")
 
         // 7. Маршрути з верхньої панелі
         onNodeWithText("Маршрути").performClick()

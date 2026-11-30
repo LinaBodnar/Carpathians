@@ -1,13 +1,11 @@
-package com.bodnar.carpathians.ui.recipes
+package com.bodnar.carpathians.ui.peaks
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -31,26 +29,31 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import carpathians.shared.generated.resources.Res
 import carpathians.shared.generated.resources.back
+import carpathians.shared.generated.resources.difficulty_easy
+import carpathians.shared.generated.resources.difficulty_hard
+import carpathians.shared.generated.resources.difficulty_medium
 import carpathians.shared.generated.resources.ic_arrow_forward
-import carpathians.shared.generated.resources.recipe_calories
-import carpathians.shared.generated.resources.recipe_ingredients
-import carpathians.shared.generated.resources.recipe_instructions
-import carpathians.shared.generated.resources.recipe_rating
-import carpathians.shared.generated.resources.recipe_select_prompt
-import carpathians.shared.generated.resources.recipe_servings
-import carpathians.shared.generated.resources.recipe_time_min
-import carpathians.shared.generated.resources.recipes_empty
-import carpathians.shared.generated.resources.recipes_refresh
-import carpathians.shared.generated.resources.recipes_retry
-import carpathians.shared.generated.resources.recipes_title
-import com.bodnar.carpathians.domain.recipes.Recipe
+import carpathians.shared.generated.resources.peak_about
+import carpathians.shared.generated.resources.peak_ascent
+import carpathians.shared.generated.resources.peak_height
+import carpathians.shared.generated.resources.peak_highlights
+import carpathians.shared.generated.resources.peak_length
+import carpathians.shared.generated.resources.peak_nearby
+import carpathians.shared.generated.resources.peak_season
+import carpathians.shared.generated.resources.peak_select_prompt
+import carpathians.shared.generated.resources.peaks_empty
+import carpathians.shared.generated.resources.peaks_refresh
+import carpathians.shared.generated.resources.peaks_retry
+import carpathians.shared.generated.resources.peaks_title
+import com.bodnar.carpathians.domain.auth.AuthError
+import com.bodnar.carpathians.domain.peaks.Peak
 import com.bodnar.carpathians.theme.CarpathiansColors
 import com.bodnar.carpathians.theme.CarpathiansShapes
-import com.bodnar.carpathians.domain.auth.AuthError
 import com.bodnar.carpathians.ui.adaptive.ScreenLayout
 import com.bodnar.carpathians.ui.components.FitText
 import com.bodnar.carpathians.ui.components.GlassChip
 import com.bodnar.carpathians.ui.components.message
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private fun difficultyColor(difficulty: String): Color = when (difficulty.lowercase()) {
@@ -60,18 +63,28 @@ private fun difficultyColor(difficulty: String): Color = when (difficulty.lowerc
     else -> CarpathiansColors.Info
 }
 
+private fun difficultyRes(difficulty: String): StringResource = when (difficulty.lowercase()) {
+    "easy" -> Res.string.difficulty_easy
+    "medium" -> Res.string.difficulty_medium
+    "hard" -> Res.string.difficulty_hard
+    else -> Res.string.difficulty_medium
+}
+
+private fun Double.trimmed(): String =
+    if (this % 1.0 == 0.0) toInt().toString() else toString()
+
 @Composable
-fun RecipesListDetail(
-    viewModel: RecipesViewModel,
+fun PeaksListDetail(
+    viewModel: PeaksViewModel,
     layout: ScreenLayout,
     modifier: Modifier = Modifier,
 ) {
-    val items = viewModel.recipes.collectAsLazyPagingItems()
+    val items = viewModel.peaks.collectAsLazyPagingItems()
     val selected by viewModel.selected.collectAsStateWithLifecycle()
 
     if (layout == ScreenLayout.Expanded) {
         Row(modifier.fillMaxSize()) {
-            RecipesList(
+            PeaksList(
                 items = items,
                 selectedId = selected?.id,
                 onSelect = { viewModel.select(it) },
@@ -79,8 +92,8 @@ fun RecipesListDetail(
                 modifier = Modifier.weight(1f).fillMaxHeight(),
             )
             Box(Modifier.width(1.dp).fillMaxHeight().background(CarpathiansColors.GlassBorder))
-            RecipeDetailPane(
-                recipe = selected,
+            PeakDetailPane(
+                peak = selected,
                 onBack = null,
                 modifier = Modifier.weight(1.3f).fillMaxHeight(),
             )
@@ -88,13 +101,13 @@ fun RecipesListDetail(
     } else {
         val current = selected
         if (current != null) {
-            RecipeDetailPane(
-                recipe = current,
+            PeakDetailPane(
+                peak = current,
                 onBack = { viewModel.select(null) },
                 modifier = modifier.fillMaxSize(),
             )
         } else {
-            RecipesList(
+            PeaksList(
                 items = items,
                 selectedId = null,
                 onSelect = { viewModel.select(it) },
@@ -106,10 +119,10 @@ fun RecipesListDetail(
 }
 
 @Composable
-private fun RecipesList(
-    items: LazyPagingItems<Recipe>,
+private fun PeaksList(
+    items: LazyPagingItems<Peak>,
     selectedId: Int?,
-    onSelect: (Recipe) -> Unit,
+    onSelect: (Peak) -> Unit,
     showArrow: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -119,7 +132,7 @@ private fun RecipesList(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             FitText(
-                text = stringResource(Res.string.recipes_title),
+                text = stringResource(Res.string.peaks_title),
                 style = MaterialTheme.typography.titleLarge,
                 color = CarpathiansColors.White,
                 minFontSize = 14.sp,
@@ -127,7 +140,7 @@ private fun RecipesList(
             )
             TextButton(onClick = { items.refresh() }) {
                 Text(
-                    text = stringResource(Res.string.recipes_refresh),
+                    text = stringResource(Res.string.peaks_refresh),
                     style = MaterialTheme.typography.labelLarge,
                     color = CarpathiansColors.Primary,
                     maxLines = 1,
@@ -146,7 +159,7 @@ private fun RecipesList(
             refresh is LoadState.NotLoading && items.itemCount == 0 ->
                 CenterBox {
                     Text(
-                        stringResource(Res.string.recipes_empty),
+                        stringResource(Res.string.peaks_empty),
                         color = CarpathiansColors.TextPleasant,
                     )
                 }
@@ -164,12 +177,12 @@ private fun RecipesList(
                     count = items.itemCount,
                     key = items.itemKey { it.id },
                 ) { index ->
-                    items[index]?.let { recipe ->
-                        RecipeListItem(
-                            recipe = recipe,
-                            isSelected = recipe.id == selectedId,
+                    items[index]?.let { peak ->
+                        PeakListItem(
+                            peak = peak,
+                            isSelected = peak.id == selectedId,
                             showArrow = showArrow,
-                            onClick = { onSelect(recipe) },
+                            onClick = { onSelect(peak) },
                         )
                     }
                 }
@@ -199,8 +212,8 @@ private fun RecipesList(
 }
 
 @Composable
-private fun RecipeListItem(
-    recipe: Recipe,
+private fun PeakListItem(
+    peak: Peak,
     isSelected: Boolean,
     showArrow: Boolean,
     onClick: () -> Unit,
@@ -220,12 +233,12 @@ private fun RecipeListItem(
             modifier = Modifier
                 .size(52.dp)
                 .clip(CarpathiansShapes.Chip)
-                .background(difficultyColor(recipe.difficulty).copy(alpha = 0.25f))
-                .border(1.dp, difficultyColor(recipe.difficulty), CarpathiansShapes.Chip),
+                .background(difficultyColor(peak.difficulty).copy(alpha = 0.25f))
+                .border(1.dp, difficultyColor(peak.difficulty), CarpathiansShapes.Chip),
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                text = recipe.name.take(1).uppercase(),
+                text = peak.name.take(1).uppercase(),
                 style = MaterialTheme.typography.titleLarge,
                 color = CarpathiansColors.White,
             )
@@ -233,22 +246,22 @@ private fun RecipeListItem(
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             FitText(
-                text = recipe.name,
+                text = peak.name,
                 style = MaterialTheme.typography.titleMedium,
                 color = CarpathiansColors.White,
                 minFontSize = 12.sp,
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                text = "${recipe.cuisine} · ${recipe.difficulty}",
+                text = "${peak.range} · ${stringResource(difficultyRes(peak.difficulty))}",
                 style = MaterialTheme.typography.bodySmall,
                 color = CarpathiansColors.TextMuted,
                 maxLines = 1,
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                text = stringResource(Res.string.recipe_time_min, recipe.totalTimeMinutes) +
-                    "  ·  ★ ${recipe.rating}",
+                text = stringResource(Res.string.peak_height, peak.heightMeters) +
+                    "  ·  " + stringResource(Res.string.peak_length, peak.routeLengthKm.trimmed()),
                 style = MaterialTheme.typography.bodySmall,
                 color = CarpathiansColors.TextPleasant,
                 maxLines = 1,
@@ -266,15 +279,15 @@ private fun RecipeListItem(
 }
 
 @Composable
-private fun RecipeDetailPane(
-    recipe: Recipe?,
+private fun PeakDetailPane(
+    peak: Peak?,
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    if (recipe == null) {
+    if (peak == null) {
         CenterBox(modifier) {
             Text(
-                text = stringResource(Res.string.recipe_select_prompt),
+                text = stringResource(Res.string.peak_select_prompt),
                 style = MaterialTheme.typography.titleMedium,
                 color = CarpathiansColors.TextMuted,
                 textAlign = TextAlign.Center,
@@ -295,7 +308,7 @@ private fun RecipeDetailPane(
             Modifier
                 .fillMaxWidth()
                 .height(120.dp)
-                .background(difficultyColor(recipe.difficulty).copy(alpha = 0.22f)),
+                .background(difficultyColor(peak.difficulty).copy(alpha = 0.22f)),
             contentAlignment = Alignment.CenterStart,
         ) {
             if (onBack != null) {
@@ -308,37 +321,55 @@ private fun RecipeDetailPane(
                     )
                 }
             }
-            FitText(
-                text = recipe.name,
-                style = MaterialTheme.typography.headlineMedium,
-                color = CarpathiansColors.White,
-                minFontSize = 18.sp,
-                modifier = Modifier.align(Alignment.BottomStart).padding(16.dp),
-            )
+            Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
+                FitText(
+                    text = peak.name,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = CarpathiansColors.White,
+                    minFontSize = 18.sp,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = peak.range,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = CarpathiansColors.TextPleasant,
+                    maxLines = 1,
+                )
+            }
         }
 
         Column(Modifier.padding(16.dp)) {
-            FlowStats(recipe)
+            FlowStats(peak)
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = stringResource(Res.string.peak_season, peak.bestSeason),
+                style = MaterialTheme.typography.bodyMedium,
+                color = CarpathiansColors.TextMuted,
+            )
             Spacer(Modifier.height(20.dp))
-            SectionTitle(stringResource(Res.string.recipe_ingredients))
+            SectionTitle(stringResource(Res.string.peak_about))
             Spacer(Modifier.height(8.dp))
-            recipe.ingredients.forEach { ingredient ->
+            Text(
+                text = peak.description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = CarpathiansColors.TextPleasant,
+            )
+            Spacer(Modifier.height(20.dp))
+            SectionTitle(stringResource(Res.string.peak_highlights))
+            Spacer(Modifier.height(8.dp))
+            peak.highlights.forEach { highlight ->
                 Row(Modifier.padding(vertical = 3.dp)) {
                     Text("•  ", color = CarpathiansColors.Primary)
-                    Text(ingredient, style = MaterialTheme.typography.bodyMedium, color = CarpathiansColors.TextPleasant)
+                    Text(highlight, style = MaterialTheme.typography.bodyMedium, color = CarpathiansColors.TextPleasant)
                 }
             }
             Spacer(Modifier.height(20.dp))
-            SectionTitle(stringResource(Res.string.recipe_instructions))
+            SectionTitle(stringResource(Res.string.peak_nearby))
             Spacer(Modifier.height(8.dp))
-            recipe.instructions.forEachIndexed { index, step ->
-                Row(Modifier.padding(vertical = 4.dp)) {
-                    Text(
-                        "${index + 1}.  ",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = CarpathiansColors.Primary,
-                    )
-                    Text(step, style = MaterialTheme.typography.bodyMedium, color = CarpathiansColors.TextPleasant)
+            peak.nearbyTrails.forEach { trail ->
+                Row(Modifier.padding(vertical = 3.dp)) {
+                    Text("•  ", color = CarpathiansColors.Primary)
+                    Text(trail, style = MaterialTheme.typography.bodyMedium, color = CarpathiansColors.TextPleasant)
                 }
             }
         }
@@ -346,16 +377,16 @@ private fun RecipeDetailPane(
 }
 
 @Composable
-private fun FlowStats(recipe: Recipe) {
+private fun FlowStats(peak: Peak) {
     androidx.compose.foundation.layout.FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        GlassChip(text = stringResource(Res.string.recipe_time_min, recipe.totalTimeMinutes), dotColor = difficultyColor(recipe.difficulty))
-        GlassChip(text = stringResource(Res.string.recipe_servings, recipe.servings))
-        GlassChip(text = stringResource(Res.string.recipe_calories, recipe.caloriesPerServing))
-        GlassChip(text = stringResource(Res.string.recipe_rating, recipe.rating.toString(), recipe.reviewCount))
-        GlassChip(text = recipe.cuisine)
+        GlassChip(text = stringResource(Res.string.peak_height, peak.heightMeters), dotColor = difficultyColor(peak.difficulty))
+        GlassChip(text = stringResource(Res.string.peak_length, peak.routeLengthKm.trimmed()))
+        GlassChip(text = stringResource(Res.string.peak_ascent, peak.ascentHours.trimmed()))
+        GlassChip(text = stringResource(difficultyRes(peak.difficulty)))
+        GlassChip(text = peak.range)
     }
 }
 
@@ -370,7 +401,7 @@ private fun SectionTitle(text: String) {
 
 @Composable
 private fun LoadError(error: Throwable, onRetry: () -> Unit) {
-    val authError = (error as? RecipesLoadException)?.error ?: AuthError.Unknown
+    val authError = (error as? PeaksLoadException)?.error ?: AuthError.Unknown
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = stringResource(authError.message),
@@ -382,7 +413,7 @@ private fun LoadError(error: Throwable, onRetry: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         TextButton(onClick = onRetry) {
             Text(
-                text = stringResource(Res.string.recipes_retry),
+                text = stringResource(Res.string.peaks_retry),
                 style = MaterialTheme.typography.labelLarge,
                 color = CarpathiansColors.Primary,
             )

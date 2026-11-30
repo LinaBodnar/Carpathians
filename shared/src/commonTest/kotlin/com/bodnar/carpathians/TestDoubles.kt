@@ -7,9 +7,9 @@ import com.bodnar.carpathians.domain.auth.AuthTokens
 import com.bodnar.carpathians.domain.auth.TokenStorage
 import com.bodnar.carpathians.domain.auth.SignUpData
 import com.bodnar.carpathians.domain.auth.User
-import com.bodnar.carpathians.domain.recipes.Recipe
-import com.bodnar.carpathians.domain.recipes.RecipesPage
-import com.bodnar.carpathians.domain.recipes.RecipesRepository
+import com.bodnar.carpathians.domain.peaks.Peak
+import com.bodnar.carpathians.domain.peaks.PeaksPage
+import com.bodnar.carpathians.domain.peaks.PeaksRepository
 import kotlinx.coroutines.flow.MutableSharedFlow
 
 class InMemoryTokenStorage(var tokens: AuthTokens? = null) : TokenStorage {
@@ -54,33 +54,30 @@ class FakeAuthRepository(
     }
 }
 
-val testRecipes: List<Recipe> = (1..25).map { i ->
-    Recipe(
+val testPeaks: List<Peak> = (1..25).map { i ->
+    Peak(
         id = i,
-        name = "Recipe $i",
-        image = "",
-        cuisine = "Italian",
-        difficulty = "Easy",
-        prepTimeMinutes = 5,
-        cookTimeMinutes = 10,
-        servings = 2,
-        caloriesPerServing = 300,
-        rating = 4.5,
-        reviewCount = 10,
-        tags = listOf("tag"),
-        mealType = listOf("Dinner"),
-        ingredients = listOf("Ingredient A", "Ingredient B"),
-        instructions = listOf("Step one", "Step two"),
+        name = "Peak $i",
+        range = "Чорногора",
+        region = "Івано-Франківська",
+        heightMeters = 2000,
+        difficulty = "hard",
+        routeLengthKm = 8.0,
+        ascentHours = 3.5,
+        bestSeason = "червень – вересень",
+        description = "Тестовий опис вершини.",
+        highlights = listOf("Особливість A", "Особливість B"),
+        nearbyTrails = listOf("Маршрут A", "Маршрут B"),
     )
 }
 
-class FakeRecipesRepository(
-    private val all: List<Recipe> = testRecipes,
+class FakePeaksRepository(
+    private val all: List<Peak> = testPeaks,
     var failWith: AuthError? = null,
-) : RecipesRepository {
-    override suspend fun getRecipes(limit: Int, offset: Int): AuthResult<RecipesPage> {
+) : PeaksRepository {
+    override suspend fun getPeaks(limit: Int, offset: Int): AuthResult<PeaksPage> {
         failWith?.let { return AuthResult.Failure(it) }
         val slice = all.drop(offset).take(limit)
-        return AuthResult.Success(RecipesPage(items = slice, total = all.size))
+        return AuthResult.Success(PeaksPage(items = slice, total = all.size))
     }
 }

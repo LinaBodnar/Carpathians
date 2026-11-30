@@ -1,21 +1,21 @@
-package com.bodnar.carpathians.ui.recipes
+package com.bodnar.carpathians.ui.peaks
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import com.bodnar.carpathians.domain.auth.AuthError
 import com.bodnar.carpathians.domain.auth.AuthResult
-import com.bodnar.carpathians.domain.recipes.GetRecipesPageUseCase
-import com.bodnar.carpathians.domain.recipes.Recipe
+import com.bodnar.carpathians.domain.peaks.GetPeaksPageUseCase
+import com.bodnar.carpathians.domain.peaks.Peak
 
-class RecipesLoadException(val error: AuthError) : Exception(error.name)
+class PeaksLoadException(val error: AuthError) : Exception(error.name)
 
-class RecipesPagingSource(
-    private val getRecipesPage: GetRecipesPageUseCase,
-) : PagingSource<Int, Recipe>() {
+class PeaksPagingSource(
+    private val getPeaksPage: GetPeaksPageUseCase,
+) : PagingSource<Int, Peak>() {
 
-    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Recipe> {
+    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Peak> {
         val offset = params.key ?: 0
-        return when (val result = getRecipesPage(limit = params.loadSize, offset = offset)) {
+        return when (val result = getPeaksPage(limit = params.loadSize, offset = offset)) {
             is AuthResult.Success -> {
                 val page = result.data
                 val nextOffset = offset + page.items.size
@@ -26,11 +26,11 @@ class RecipesPagingSource(
                 )
             }
 
-            is AuthResult.Failure -> LoadResult.Error(RecipesLoadException(result.error))
+            is AuthResult.Failure -> LoadResult.Error(PeaksLoadException(result.error))
         }
     }
 
-    override fun getRefreshKey(state: PagingState<Int, Recipe>): Int? {
+    override fun getRefreshKey(state: PagingState<Int, Peak>): Int? {
         val anchor = state.anchorPosition ?: return null
         val closest = state.closestPageToPosition(anchor) ?: return null
         return closest.prevKey?.plus(state.config.pageSize)
