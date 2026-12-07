@@ -44,8 +44,16 @@ private fun Peak.toEntity() = FavoritePeakEntity(
     range = range,
     region = region,
     heightMeters = heightMeters,
-    difficulty = difficulty,
+    difficultyLevel = difficulty,
+    savedAtMillis = System.currentTimeMillis(),
+    heightCategory = heightCategoryOf(heightMeters),
 )
+
+private fun heightCategoryOf(heightMeters: Int): String = when {
+    heightMeters >= 2000 -> "high"
+    heightMeters >= 1500 -> "mid"
+    else -> "low"
+}
 
 private fun Peak.toStats() = PeakStatsEntity(
     peakId = id,
@@ -65,7 +73,7 @@ private fun FavoritePeakWithDetails.toPeak() = Peak(
     range = peak.range,
     region = peak.region,
     heightMeters = peak.heightMeters,
-    difficulty = peak.difficulty,
+    difficulty = peak.difficultyLevel,
     routeLengthKm = stats?.routeLengthKm ?: 0.0,
     ascentHours = stats?.ascentHours ?: 0.0,
     bestSeason = stats?.bestSeason.orEmpty(),

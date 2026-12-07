@@ -5,6 +5,7 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.coroutines.Dispatchers
 
 fun RoomDatabase.Builder<FavoritesDatabase>.buildFavoritesDatabase(): FavoritesDatabase =
-    setDriver(BundledSQLiteDriver())
+    addMigrations(MIGRATION_3_4)
+        .setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)
         .build()

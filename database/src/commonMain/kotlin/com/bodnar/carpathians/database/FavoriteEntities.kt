@@ -1,5 +1,6 @@
 package com.bodnar.carpathians.database
 
+import androidx.room3.ColumnInfo
 import androidx.room3.Embedded
 import androidx.room3.Entity
 import androidx.room3.PrimaryKey
@@ -12,7 +13,9 @@ data class FavoritePeakEntity(
     val range: String,
     val region: String,
     val heightMeters: Int,
-    val difficulty: String,
+    val difficultyLevel: String,
+    @ColumnInfo(defaultValue = "0") val savedAtMillis: Long,
+    @ColumnInfo(defaultValue = "unknown") val heightCategory: String,
 )
 
 @Entity(tableName = "peak_stats")

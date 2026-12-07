@@ -1,0 +1,153 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 4,
+    "identityHash": "c3bfc090d623c0a721a880f7693ba582",
+    "entities": [
+      {
+        "tableName": "favorite_peaks",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`peakId` INTEGER NOT NULL, `name` TEXT NOT NULL, `range` TEXT NOT NULL, `region` TEXT NOT NULL, `heightMeters` INTEGER NOT NULL, `difficultyLevel` TEXT NOT NULL, `savedAtMillis` INTEGER NOT NULL DEFAULT 0, `heightCategory` TEXT NOT NULL DEFAULT 'unknown', PRIMARY KEY(`peakId`))",
+        "fields": [
+          {
+            "fieldPath": "peakId",
+            "columnName": "peakId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "range",
+            "columnName": "range",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "region",
+            "columnName": "region",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "heightMeters",
+            "columnName": "heightMeters",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "difficultyLevel",
+            "columnName": "difficultyLevel",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "savedAtMillis",
+            "columnName": "savedAtMillis",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "heightCategory",
+            "columnName": "heightCategory",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "'unknown'"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "peakId"
+          ]
+        }
+      },
+      {
+        "tableName": "peak_stats",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`peakId` INTEGER NOT NULL, `routeLengthKm` REAL NOT NULL, `ascentHours` REAL NOT NULL, `bestSeason` TEXT NOT NULL, `description` TEXT NOT NULL, PRIMARY KEY(`peakId`))",
+        "fields": [
+          {
+            "fieldPath": "peakId",
+            "columnName": "peakId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "routeLengthKm",
+            "columnName": "routeLengthKm",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ascentHours",
+            "columnName": "ascentHours",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bestSeason",
+            "columnName": "bestSeason",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "description",
+            "columnName": "description",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "peakId"
+          ]
+        }
+      },
+      {
+        "tableName": "peak_highlights",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `peakId` INTEGER NOT NULL, `kind` TEXT NOT NULL, `text` TEXT NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "peakId",
+            "columnName": "peakId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kind",
+            "columnName": "kind",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "text",
+            "columnName": "text",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'c3bfc090d623c0a721a880f7693ba582')"
+    ]
+  }
+}

@@ -1,5 +1,6 @@
 package com.bodnar.carpathians.database
 
+import androidx.room3.AutoMigration
 import androidx.room3.ConstructedBy
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
@@ -11,8 +12,12 @@ import androidx.room3.RoomDatabaseConstructor
         PeakStatsEntity::class,
         PeakHighlightEntity::class,
     ],
-    version = 1,
+    version = 4,
     exportSchema = true,
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2),
+        AutoMigration(from = 2, to = 3, spec = RenameDifficultySpec::class),
+    ],
 )
 @ConstructedBy(FavoritesDatabaseConstructor::class)
 abstract class FavoritesDatabase : RoomDatabase() {
