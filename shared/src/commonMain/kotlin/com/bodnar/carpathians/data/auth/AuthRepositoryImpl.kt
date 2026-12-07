@@ -4,7 +4,7 @@ import com.bodnar.carpathians.data.auth.remote.AuthApi
 import com.bodnar.carpathians.data.auth.remote.RegisterRequestDto
 import com.bodnar.carpathians.domain.auth.SignUpData
 import com.bodnar.carpathians.data.auth.remote.clearCachedTokens
-import com.bodnar.carpathians.data.auth.remote.toTokens
+import com.bodnar.carpathians.data.auth.remote.jwtSubject
 import com.bodnar.carpathians.data.auth.remote.toUser
 import com.bodnar.carpathians.domain.auth.AuthError
 import com.bodnar.carpathians.domain.auth.AuthRepository
@@ -32,24 +32,36 @@ class AuthRepositoryImpl(
     override val sessionExpired: Flow<Unit> = sessionEvents.expired
 
     override suspend fun login(username: String, password: String): AuthResult<User> = safeCall {
-        val response = api.login(username, password)
-        tokenStorage.saveTokens(response.toTokens())
+        val session = api.login(username, password)
+        tokenStorage.saveTokens(session.tokens)
         client.clearCachedTokens()
-        log.i { "Logged in as ${response.username}" }
-        response.toUser()
+        log.i { "Logged in as ${session.user.username}" }
+        session.user
     }
 
     override suspend fun register(data: SignUpData): AuthResult<User> = safeCall {
-        val user = api.register(
-            RegisterRequestDto(data.firstName, data.username, data.email, data.password)
-        ).toUser()
-        log.i { "Registered ${user.username} (id ${user.id})" }
-        user
+        val response = api.register(
+            RegisterRequestDto(
+                userName = data.username,
+                email = data.email,
+                password = data.password,
+                displayName = data.firstName,
+            )
+        )
+        log.i { "Registered ${response.userName} (id ${response.userId})" }
+        User(
+            id = response.userId,
+            username = response.userName,
+            firstName = data.firstName,
+            lastName = "",
+            email = response.email,
+        )
     }
 
     override suspend fun getCurrentUser(): AuthResult<User> {
-        if (tokenStorage.getTokens() == null) return AuthResult.Failure(AuthError.SessionExpired)
-        return safeCall(isAuthorizedCall = true) { api.me().toUser() }
+        val tokens = tokenStorage.getTokens() ?: return AuthResult.Failure(AuthError.SessionExpired)
+        val userId = jwtSubject(tokens.accessToken) ?: return AuthResult.Failure(AuthError.SessionExpired)
+        return safeCall(isAuthorizedCall = true) { api.currentUser(userId).toUser() }
     }
 
     override suspend fun isLoggedIn(): Boolean = tokenStorage.getTokens() != null
@@ -84,6 +96,8 @@ class AuthRepositoryImpl(
                 response.status == HttpStatusCode.Forbidden) -> AuthError.SessionExpired
             response.status == HttpStatusCode.BadRequest ||
                 response.status == HttpStatusCode.Unauthorized ||
+                response.status == HttpStatusCode.Forbidden ||
+                response.status == HttpStatusCode.Locked ||
                 response.status == HttpStatusCode.NotFound -> AuthError.InvalidCredentials
             else -> AuthError.Unknown
         }

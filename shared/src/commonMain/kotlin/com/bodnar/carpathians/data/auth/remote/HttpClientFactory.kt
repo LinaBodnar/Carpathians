@@ -1,6 +1,7 @@
 package com.bodnar.carpathians.data.auth.remote
 
 import com.bodnar.carpathians.data.auth.SessionEvents
+import com.bodnar.carpathians.domain.auth.AuthTokens
 import com.bodnar.carpathians.domain.auth.TokenStorage
 import com.bodnar.carpathians.logging.AppLogger
 import io.ktor.client.HttpClient
@@ -37,6 +38,7 @@ val AppJson = Json {
 fun createHttpClient(
     tokenStorage: TokenStorage,
     sessionEvents: SessionEvents,
+    baseUrl: String = apiBaseUrl,
     engine: HttpClientEngine? = null,
 ): HttpClient {
     val config: HttpClientConfig<*>.() -> Unit = {
@@ -64,7 +66,8 @@ fun createHttpClient(
                 }
 
                 refreshTokens {
-                    val refreshToken = oldTokens?.refreshToken ?: tokenStorage.getTokens()?.refreshToken
+                    val refreshToken = oldTokens?.refreshToken?.takeIf { it.isNotEmpty() }
+                        ?: tokenStorage.getTokens()?.refreshToken?.takeIf { it.isNotEmpty() }
                     if (refreshToken == null) {
                         log.w { "No refresh token, session expired" }
                         sessionEvents.notifyExpired()
@@ -72,10 +75,13 @@ fun createHttpClient(
                     }
                     try {
                         log.i { "Access token expired, refreshing..." }
-                        val tokens = client.post(AuthApi.REFRESH_PATH) {
+                        val response = client.post(AuthApi.REFRESH_PATH) {
                             markAsRefreshTokenRequest()
-                            setBody(RefreshRequestDto(refreshToken, AuthApi.ACCESS_TOKEN_LIFETIME_MINUTES))
-                        }.body<TokensDto>().toTokens()
+                            setBody(RefreshTokenRequestDto(refreshToken))
+                        }
+                        val accessToken = response.body<TokenResponseDto>().accessToken
+                        val newRefresh = response.refreshCookie() ?: refreshToken
+                        val tokens = AuthTokens(accessToken, newRefresh)
                         tokenStorage.saveTokens(tokens)
                         log.i { "Tokens refreshed" }
                         BearerTokens(tokens.accessToken, tokens.refreshToken)
@@ -98,7 +104,7 @@ fun createHttpClient(
         }
 
         defaultRequest {
-            url(AuthApi.BASE_URL)
+            url(baseUrl)
             contentType(ContentType.Application.Json)
         }
     }

@@ -1,7 +1,7 @@
 package com.bodnar.carpathians.domain.auth
 
 data class User(
-    val id: Int,
+    val id: String,
     val username: String,
     val firstName: String,
     val lastName: String,

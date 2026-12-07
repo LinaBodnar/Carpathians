@@ -23,7 +23,7 @@ class InMemoryTokenStorage(var tokens: AuthTokens? = null) : TokenStorage {
     }
 }
 
-val testUser = User(1, "emilys", "Emily", "Johnson", "emily.johnson@x.dummyjson.com")
+val testUser = User("1", "emilys", "Emily", "Johnson", "emily.johnson@x.dummyjson.com")
 
 class FakeAuthRepository(
     var loginResult: AuthResult<User> = AuthResult.Success(testUser),
@@ -41,7 +41,7 @@ class FakeAuthRepository(
 
     override suspend fun register(data: SignUpData): AuthResult<User> {
         lastRegistration = data
-        return AuthResult.Success(testUser.copy(id = 209, username = data.username, email = data.email))
+        return AuthResult.Success(testUser.copy(id = "209", username = data.username, email = data.email))
     }
 
     override suspend fun getCurrentUser(): AuthResult<User> =

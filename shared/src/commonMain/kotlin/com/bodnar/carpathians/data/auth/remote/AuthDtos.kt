@@ -6,55 +6,61 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class LoginRequestDto(
-    val username: String,
+    val login: String,
     val password: String,
-    val expiresInMins: Int,
 )
 
 @Serializable
-data class LoginResponseDto(
-    val id: Int,
-    val username: String,
-    val email: String = "",
-    val firstName: String = "",
-    val lastName: String = "",
+data class TokenResponseDto(
     val accessToken: String,
-    val refreshToken: String,
+    val tokenType: String = "Bearer",
+    val expiresAt: String = "",
+    val expiresIn: Int = 0,
+    val user: UserDto,
 )
 
 @Serializable
-data class RefreshRequestDto(
-    val refreshToken: String,
-    val expiresInMins: Int,
-)
-
-@Serializable
-data class TokensDto(
-    val accessToken: String,
+data class RefreshTokenRequestDto(
     val refreshToken: String,
 )
 
 @Serializable
 data class RegisterRequestDto(
-    val firstName: String,
-    val username: String,
+    val userName: String,
     val email: String,
     val password: String,
+    val displayName: String? = null,
+)
+
+@Serializable
+data class RegisterResponseDto(
+    val userId: String,
+    val userName: String,
+    val email: String = "",
+    val emailConfirmationRequired: Boolean = false,
 )
 
 @Serializable
 data class UserDto(
-    val id: Int,
-    val username: String,
+    val id: String,
+    val userName: String,
     val email: String = "",
-    val firstName: String = "",
-    val lastName: String = "",
+    val displayName: String? = null,
+    val roles: List<String> = emptyList(),
 )
 
-@Serializable
-data class ErrorDto(val message: String = "")
+data class AuthSession(
+    val user: User,
+    val tokens: AuthTokens,
+)
 
-fun LoginResponseDto.toUser() = User(id, username, firstName, lastName, email)
-fun LoginResponseDto.toTokens() = AuthTokens(accessToken, refreshToken)
-fun TokensDto.toTokens() = AuthTokens(accessToken, refreshToken)
-fun UserDto.toUser() = User(id, username, firstName, lastName, email)
+fun UserDto.toUser(): User {
+    val display = (displayName ?: userName).trim()
+    return User(
+        id = id,
+        username = userName,
+        firstName = display.substringBefore(' '),
+        lastName = display.substringAfter(' ', ""),
+        email = email,
+    )
+}
