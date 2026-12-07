@@ -8,7 +8,10 @@ import com.bodnar.carpathians.ui.home.HomeViewModel
 import com.bodnar.carpathians.ui.routes.RouteDetailsViewModel
 import com.bodnar.carpathians.ui.routes.RoutesViewModel
 import com.bodnar.carpathians.ui.peaks.PeaksViewModel
+import com.bodnar.carpathians.ui.favorites.FavoritesViewModel
 import com.bodnar.carpathians.domain.peaks.PeaksRepository
+import com.bodnar.carpathians.domain.favorites.FavoritesStore
+import com.bodnar.carpathians.domain.favorites.InMemoryFavoritesStore
 import org.koin.core.parameter.parametersOf
 import com.bodnar.carpathians.ui.main.MainViewModel
 import com.bodnar.carpathians.ui.onboarding.OnboardingViewModel
@@ -35,6 +38,7 @@ class KoinModulesTest {
             single { AppSettings(MapSettings()) }
             single<TokenStorage> { InMemoryTokenStorage() }
             single<PeaksRepository> { FakePeaksRepository() }
+            single<FavoritesStore> { InMemoryFavoritesStore() }
         }
         val koin = koinApplication {
             allowOverride(true)
@@ -48,6 +52,7 @@ class KoinModulesTest {
             assertNotNull(koin.get<HomeViewModel>())
             assertNotNull(koin.get<RoutesViewModel>())
             assertNotNull(koin.get<PeaksViewModel>())
+            assertNotNull(koin.get<FavoritesViewModel>())
             assertNotNull(koin.get<RouteDetailsViewModel> { parametersOf("hoverla") })
         } finally {
             koin.close()

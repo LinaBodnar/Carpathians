@@ -3,12 +3,18 @@ package com.bodnar.carpathians.ui.home
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -20,6 +26,8 @@ import carpathians.shared.generated.resources.home_greeting
 import carpathians.shared.generated.resources.home_logout
 import carpathians.shared.generated.resources.home_replay_onboarding
 import carpathians.shared.generated.resources.home_routes
+import carpathians.shared.generated.resources.tab_peaks
+import carpathians.shared.generated.resources.tab_saved
 import com.bodnar.carpathians.core.mvi.CollectEffects
 import com.bodnar.carpathians.theme.CarpathiansBackgroundBrush
 import com.bodnar.carpathians.theme.CarpathiansColors
@@ -33,6 +41,8 @@ import com.bodnar.carpathians.ui.components.message
 import com.bodnar.carpathians.ui.components.showMessage
 import com.bodnar.carpathians.ui.peaks.PeaksListDetail
 import com.bodnar.carpathians.ui.peaks.PeaksViewModel
+import com.bodnar.carpathians.ui.favorites.FavoritesTab
+import com.bodnar.carpathians.ui.favorites.FavoritesViewModel
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -44,6 +54,7 @@ fun HomeRoute(
     onNavigateToOnboarding: () -> Unit,
     viewModel: HomeViewModel = koinViewModel(),
     peaksViewModel: PeaksViewModel = koinViewModel(),
+    favoritesViewModel: FavoritesViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -61,6 +72,7 @@ fun HomeRoute(
         state = state,
         onIntent = viewModel::onIntent,
         peaksViewModel = peaksViewModel,
+        favoritesViewModel = favoritesViewModel,
         snackbarHostState = snackbarHostState,
         layout = currentScreenLayout(),
     )
@@ -71,10 +83,14 @@ fun HomeScreen(
     state: HomeState,
     onIntent: (HomeIntent) -> Unit,
     peaksViewModel: PeaksViewModel,
+    favoritesViewModel: FavoritesViewModel,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
     layout: ScreenLayout = ScreenLayout.Compact,
 ) {
+    val favoriteIds by favoritesViewModel.favoriteIds.collectAsStateWithLifecycle()
+    var tab by rememberSaveable { mutableStateOf(HomeTab.Peaks) }
+
     Box(modifier.fillMaxSize().background(CarpathiansBackgroundBrush)) {
         Column(Modifier.fillMaxSize()) {
             HomeTopBar(
@@ -82,10 +98,26 @@ fun HomeScreen(
                     ?: state.user?.username,
                 onIntent = onIntent,
             )
-            PeaksListDetail(
-                viewModel = peaksViewModel,
-                layout = layout,
-                modifier = Modifier.weight(1f).fillMaxWidth(),
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                when (tab) {
+                    HomeTab.Peaks -> PeaksListDetail(
+                        viewModel = peaksViewModel,
+                        layout = layout,
+                        favoriteIds = favoriteIds,
+                        onToggleFavorite = favoritesViewModel::toggle,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+
+                    HomeTab.Saved -> FavoritesTab(
+                        viewModel = favoritesViewModel,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
+            HomeBottomBar(
+                selected = tab,
+                savedCount = favoriteIds.size,
+                onSelect = { tab = it },
             )
         }
 
@@ -95,6 +127,47 @@ fun HomeScreen(
                 .align(Alignment.BottomCenter)
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .padding(16.dp),
+        )
+    }
+}
+
+private enum class HomeTab { Peaks, Saved }
+
+@Composable
+private fun HomeBottomBar(
+    selected: HomeTab,
+    savedCount: Int,
+    onSelect: (HomeTab) -> Unit,
+) {
+    NavigationBar(
+        containerColor = CarpathiansColors.OverlayStrong,
+        contentColor = CarpathiansColors.White,
+    ) {
+        val itemColors = NavigationBarItemDefaults.colors(
+            selectedIconColor = CarpathiansColors.Primary,
+            selectedTextColor = CarpathiansColors.Primary,
+            unselectedIconColor = CarpathiansColors.TextNav,
+            unselectedTextColor = CarpathiansColors.TextMuted,
+            indicatorColor = CarpathiansColors.GlassHover,
+        )
+        NavigationBarItem(
+            selected = selected == HomeTab.Peaks,
+            onClick = { onSelect(HomeTab.Peaks) },
+            icon = { Text("⛰", style = MaterialTheme.typography.titleMedium) },
+            label = { Text(stringResource(Res.string.tab_peaks), maxLines = 1) },
+            colors = itemColors,
+        )
+        NavigationBarItem(
+            selected = selected == HomeTab.Saved,
+            onClick = { onSelect(HomeTab.Saved) },
+            icon = {
+                Text(
+                    text = if (savedCount > 0) "★ $savedCount" else "☆",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            },
+            label = { Text(stringResource(Res.string.tab_saved), maxLines = 1) },
+            colors = itemColors,
         )
     }
 }

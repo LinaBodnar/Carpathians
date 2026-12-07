@@ -32,6 +32,8 @@ import carpathians.shared.generated.resources.back
 import carpathians.shared.generated.resources.difficulty_easy
 import carpathians.shared.generated.resources.difficulty_hard
 import carpathians.shared.generated.resources.difficulty_medium
+import carpathians.shared.generated.resources.favorite_add
+import carpathians.shared.generated.resources.favorite_remove
 import carpathians.shared.generated.resources.ic_arrow_forward
 import carpathians.shared.generated.resources.peak_about
 import carpathians.shared.generated.resources.peak_ascent
@@ -50,6 +52,7 @@ import com.bodnar.carpathians.domain.peaks.Peak
 import com.bodnar.carpathians.theme.CarpathiansColors
 import com.bodnar.carpathians.theme.CarpathiansShapes
 import com.bodnar.carpathians.ui.adaptive.ScreenLayout
+import com.bodnar.carpathians.ui.components.FavoriteToggle
 import com.bodnar.carpathians.ui.components.FitText
 import com.bodnar.carpathians.ui.components.GlassChip
 import com.bodnar.carpathians.ui.components.message
@@ -77,6 +80,8 @@ private fun Double.trimmed(): String =
 fun PeaksListDetail(
     viewModel: PeaksViewModel,
     layout: ScreenLayout,
+    favoriteIds: Set<Int>,
+    onToggleFavorite: (Peak, Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val items = viewModel.peaks.collectAsLazyPagingItems()
@@ -88,13 +93,16 @@ fun PeaksListDetail(
                 items = items,
                 selectedId = selected?.id,
                 onSelect = { viewModel.select(it) },
-                showArrow = false,
+                favoriteIds = favoriteIds,
+                onToggleFavorite = onToggleFavorite,
                 modifier = Modifier.weight(1f).fillMaxHeight(),
             )
             Box(Modifier.width(1.dp).fillMaxHeight().background(CarpathiansColors.GlassBorder))
             PeakDetailPane(
                 peak = selected,
                 onBack = null,
+                isFavorite = selected?.id in favoriteIds,
+                onToggleFavorite = onToggleFavorite,
                 modifier = Modifier.weight(1.3f).fillMaxHeight(),
             )
         }
@@ -104,6 +112,8 @@ fun PeaksListDetail(
             PeakDetailPane(
                 peak = current,
                 onBack = { viewModel.select(null) },
+                isFavorite = current.id in favoriteIds,
+                onToggleFavorite = onToggleFavorite,
                 modifier = modifier.fillMaxSize(),
             )
         } else {
@@ -111,7 +121,8 @@ fun PeaksListDetail(
                 items = items,
                 selectedId = null,
                 onSelect = { viewModel.select(it) },
-                showArrow = true,
+                favoriteIds = favoriteIds,
+                onToggleFavorite = onToggleFavorite,
                 modifier = modifier.fillMaxSize(),
             )
         }
@@ -123,7 +134,8 @@ private fun PeaksList(
     items: LazyPagingItems<Peak>,
     selectedId: Int?,
     onSelect: (Peak) -> Unit,
-    showArrow: Boolean,
+    favoriteIds: Set<Int>,
+    onToggleFavorite: (Peak, Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
@@ -181,7 +193,8 @@ private fun PeaksList(
                         PeakListItem(
                             peak = peak,
                             isSelected = peak.id == selectedId,
-                            showArrow = showArrow,
+                            isFavorite = peak.id in favoriteIds,
+                            onToggleFavorite = { make -> onToggleFavorite(peak, make) },
                             onClick = { onSelect(peak) },
                         )
                     }
@@ -215,7 +228,8 @@ private fun PeaksList(
 private fun PeakListItem(
     peak: Peak,
     isSelected: Boolean,
-    showArrow: Boolean,
+    isFavorite: Boolean,
+    onToggleFavorite: (Boolean) -> Unit,
     onClick: () -> Unit,
 ) {
     val border = if (isSelected) CarpathiansColors.Primary else CarpathiansColors.GlassBorder
@@ -267,14 +281,14 @@ private fun PeakListItem(
                 maxLines = 1,
             )
         }
-        if (showArrow) {
-            Icon(
-                painter = org.jetbrains.compose.resources.painterResource(Res.drawable.ic_arrow_forward),
-                contentDescription = null,
-                tint = CarpathiansColors.TextNav,
-                modifier = Modifier.size(20.dp),
-            )
-        }
+        Spacer(Modifier.width(8.dp))
+        FavoriteToggle(
+            isFavorite = isFavorite,
+            contentDescription = stringResource(
+                if (isFavorite) Res.string.favorite_remove else Res.string.favorite_add,
+            ),
+            onToggle = onToggleFavorite,
+        )
     }
 }
 
@@ -282,6 +296,8 @@ private fun PeakListItem(
 private fun PeakDetailPane(
     peak: Peak?,
     onBack: (() -> Unit)?,
+    isFavorite: Boolean,
+    onToggleFavorite: (Peak, Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (peak == null) {
@@ -321,6 +337,14 @@ private fun PeakDetailPane(
                     )
                 }
             }
+            FavoriteToggle(
+                isFavorite = isFavorite,
+                contentDescription = stringResource(
+                    if (isFavorite) Res.string.favorite_remove else Res.string.favorite_add,
+                ),
+                onToggle = { make -> onToggleFavorite(peak, make) },
+                modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+            )
             Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
                 FitText(
                     text = peak.name,

@@ -134,4 +134,14 @@
     <string name="peak_height">%1$d м</string>
     <string name="peak_length">%1$s км</string>
     <string name="peak_ascent">%1$s год підйом</string>
+    <!-- Lab 9: favorites (Room) -->
+    <string name="tab_peaks">Вершини</string>
+    <string name="tab_saved">Збережені</string>
+    <string name="favorite_add">Зберегти в обране</string>
+    <string name="favorite_remove">Прибрати з обраного</string>
+    <string name="favorites_empty">Ще немає збережених вершин. Торкніться зірки у списку вершин, щоб зберегти офлайн.</string>
+    <string name="favorites_count">Збережено: %1$d</string>
+    <string name="favorites_sql_title">Звіт із бази (SQL)</string>
+    <string name="favorites_sql_hint">GROUP BY хребет по базі Room</string>
+    <string name="favorites_range_row">%1$s · %2$d верш. · макс %3$d м</string>
 </resources>

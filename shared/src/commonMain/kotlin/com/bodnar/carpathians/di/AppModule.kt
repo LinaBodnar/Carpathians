@@ -43,6 +43,11 @@ import com.bodnar.carpathians.domain.peaks.GetPeaksPageUseCase
 import com.bodnar.carpathians.domain.peaks.PeaksRepository
 import com.bodnar.carpathians.ui.home.HomeViewModel
 import com.bodnar.carpathians.ui.peaks.PeaksViewModel
+import com.bodnar.carpathians.ui.favorites.FavoritesViewModel
+import com.bodnar.carpathians.domain.favorites.ObserveFavoritesUseCase
+import com.bodnar.carpathians.domain.favorites.ObserveFavoriteIdsUseCase
+import com.bodnar.carpathians.domain.favorites.ToggleFavoriteUseCase
+import com.bodnar.carpathians.domain.favorites.GetFavoriteRangeReportUseCase
 import com.bodnar.carpathians.ui.main.MainViewModel
 import com.bodnar.carpathians.ui.onboarding.OnboardingViewModel
 import org.koin.core.context.startKoin
@@ -97,6 +102,11 @@ val domainModule = module {
 
     factoryOf(::GetRoutesUseCase)
     factoryOf(::GetRouteDetailsUseCase)
+
+    factoryOf(::ObserveFavoritesUseCase)
+    factoryOf(::ObserveFavoriteIdsUseCase)
+    factoryOf(::ToggleFavoriteUseCase)
+    factoryOf(::GetFavoriteRangeReportUseCase)
 }
 
 val presentationModule = module {
@@ -105,6 +115,7 @@ val presentationModule = module {
     viewModelOf(::AuthViewModel)
     viewModelOf(::HomeViewModel)
     viewModelOf(::PeaksViewModel)
+    viewModelOf(::FavoritesViewModel)
     viewModelOf(::RoutesViewModel)
     viewModel { (routeId: String) -> RouteDetailsViewModel(routeId, get(), get(), get(), get()) }
 }

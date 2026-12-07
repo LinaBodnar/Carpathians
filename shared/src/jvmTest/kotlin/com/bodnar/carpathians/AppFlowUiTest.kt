@@ -67,6 +67,7 @@ class AppFlowUiTest {
                     single<TokenStorage> { InMemoryTokenStorage() }
                     single<AuthRepository> { FakeAuthRepository() }
                     single<com.bodnar.carpathians.domain.peaks.PeaksRepository> { FakePeaksRepository() }
+                    single<com.bodnar.carpathians.domain.favorites.FavoritesStore> { com.bodnar.carpathians.domain.favorites.InMemoryFavoritesStore() }
                 }
             )
         }

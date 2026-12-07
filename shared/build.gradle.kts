@@ -40,14 +40,22 @@ kotlin {
        }
     }
     sourceSets {
-        androidMain.dependencies {
-            implementation(libs.compose.uiToolingPreview)
-            implementation(libs.compose.uiTooling)
-            implementation(libs.koin.android)
-            implementation(libs.ktor.client.okhttp)
+        androidMain {
+            kotlin.srcDir("src/roomShared/kotlin")
+            dependencies {
+                implementation(project(":database"))
+                implementation(libs.compose.uiToolingPreview)
+                implementation(libs.compose.uiTooling)
+                implementation(libs.koin.android)
+                implementation(libs.ktor.client.okhttp)
+            }
         }
-        jvmMain.dependencies {
-            implementation(libs.ktor.client.okhttp)
+        jvmMain {
+            kotlin.srcDir("src/roomShared/kotlin")
+            dependencies {
+                implementation(project(":database"))
+                implementation(libs.ktor.client.okhttp)
+            }
         }
         jvmTest.dependencies {
             // UI-тест усього застосунку на Desktop (кліки + знімки екранів)
