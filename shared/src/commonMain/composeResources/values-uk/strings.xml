@@ -52,7 +52,7 @@
     <string name="auth_show_password">Показати</string>
     <string name="auth_hide_password">Сховати</string>
     <string name="auth_sign_in">Увійти</string>
-    <string name="auth_demo_hint">Демо-акаунт: emilys / emilyspass</string>
+    <string name="auth_demo_hint">Демо-акаунт: admin / Admin12345</string>
     <string name="auth_error_empty">Обовʼязкове поле</string>
     <string name="auth_error_too_short">Щонайменше %1$d символи</string>
     <string name="auth_error_invalid_characters">Лише латинські літери, цифри та . _ -</string>

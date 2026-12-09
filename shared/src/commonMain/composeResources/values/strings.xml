@@ -52,7 +52,7 @@
     <string name="auth_show_password">Show</string>
     <string name="auth_hide_password">Hide</string>
     <string name="auth_sign_in">Sign in</string>
-    <string name="auth_demo_hint">Demo account: emilys / emilyspass</string>
+    <string name="auth_demo_hint">Demo account: admin / Admin12345</string>
     <string name="auth_error_empty">This field is required</string>
     <string name="auth_error_too_short">Must be at least %1$d characters</string>
     <string name="auth_error_invalid_characters">Use only Latin letters, digits and . _ -</string>
